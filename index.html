@@ -10,8 +10,8 @@
 <!--
   한국감정코칭심리상담센터 원페이지 홈페이지 시안 (2026-12-16)
   · 톤: 네이비 #1B365D + 골드 #C9A45C + 아이보리 #FBF7EC (포스터·명함과 결을 맞춤)
-  · 순수 HTML/CSS(스크립트 없음) — 아임웹 섹션별 이전을 고려한 단순한 섹션 구조
-  · 모든 항목 반영 완료 (2026-12-16)
+  · 순수 HTML/CSS + 활동 사진 게시판용 소형 스크립트(사진 목록·분류 필터·라이트박스)
+  · 2026-12-16 활동 사진 게시판(갤러리) 섹션 추가 — 사진은 assets/gallery/ 에 추가 후 gallery 배열에 등록
   · 포스터·명함에서 확인된 정보만 사용했습니다. (지어낸 경력·후기·가격 없음)
 -->
 <style>
@@ -68,6 +68,7 @@ ul,ol{list-style:none}
 a{color:inherit}
 svg{display:block}
 button{font:inherit}
+[hidden]{display:none !important}
 
 .container{width:min(100% - 40px, 1120px);margin-inline:auto}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:var(--navy-700);color:var(--cream);padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .2s}
@@ -497,10 +498,145 @@ a.contact-value:hover{color:var(--gold-300)}
 .footer-nav a{color:#93A3B8;text-decoration:none}
 .footer-nav a:hover{color:var(--gold-300)}
 
+/* ---------- 활동 사진 게시판 ---------- */
+.section--gallery{background:linear-gradient(180deg,#F8F2E2 0%,#F3EAD5 100%);border-top:1px solid rgba(201,164,92,.26)}
+.gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin-bottom:22px}
+.gallery-filters{display:flex;flex-wrap:wrap;gap:8px}
+.gallery-filter{
+  appearance:none;-webkit-appearance:none;
+  padding:9px 18px;border-radius:999px;border:1px solid rgba(201,164,92,.5);
+  background:#FFFDF8;color:#3B4E68;font-size:.93rem;font-weight:700;letter-spacing:-.01em;line-height:1.4;
+  cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.gallery-filter:hover{border-color:var(--gold-500);color:var(--navy-700)}
+.gallery-filter[aria-pressed="true"]{background:var(--navy-700);border-color:var(--navy-700);color:var(--cream);box-shadow:0 8px 18px rgba(27,54,93,.22)}
+.gallery-filter:focus-visible{outline:2px solid var(--gold-500);outline-offset:2px}
+.gallery-count{font-size:.9rem;font-weight:600;color:var(--ink-soft);letter-spacing:.01em}
+
+/* 사진마다 원본 비율이 달라서(정사각·가로·세로) 잘라내지 않고 비율 그대로 쌓는 매스너리(다단) 배치 */
+.gallery-grid{columns:3;column-gap:22px}
+.gallery-card{
+  position:relative;display:block;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;
+  margin-bottom:22px;
+  background:#FFFDF8;border:1px solid rgba(201,164,92,.32);border-radius:var(--radius-m);
+  overflow:hidden;box-shadow:var(--shadow-card);
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.gallery-card:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(21,44,78,.13)}
+.gallery-card:focus-within{outline:3px solid var(--gold-500);outline-offset:3px}
+.gallery-thumb{position:relative;display:block;overflow:hidden;background:linear-gradient(135deg,#E9DFC8 0%,#D9C9A4 100%)}
+.gallery-thumb img{display:block;width:100%;height:auto;transition:transform .5s ease}
+.gallery-card:hover .gallery-thumb img{transform:scale(1.04)}
+.gallery-thumb--missing{display:flex;align-items:center;justify-content:center;min-height:200px}
+.gallery-thumb-fallback{padding:6px 14px;border-radius:999px;background:rgba(255,253,248,.72);color:var(--navy-700);font-size:.86rem;font-weight:700}
+.gallery-badge{
+  position:absolute;left:12px;top:12px;padding:4px 11px;border-radius:999px;
+  background:rgba(14,32,56,.84);color:var(--gold-200);
+  font-size:.78rem;font-weight:700;letter-spacing:.03em;line-height:1.5;
+}
+.gallery-zoom{
+  position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(14,32,56,.74);color:#FCF8EC;
+  opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;
+}
+.gallery-zoom svg{width:18px;height:18px}
+.gallery-card:hover .gallery-zoom,.gallery-card:focus-within .gallery-zoom{opacity:1;transform:none}
+.gallery-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 20px 20px}
+.gallery-title{font-size:1.1rem;font-weight:800;line-height:1.45;letter-spacing:-.02em;color:var(--navy-800)}
+.gallery-desc{font-size:.94rem;line-height:1.7;color:#4A5B72}
+.gallery-date{margin-top:auto;padding-top:6px;font-size:.84rem;font-weight:700;color:var(--gold-700);font-variant-numeric:tabular-nums}
+.gallery-card-hit{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.gallery-card-hit:focus-visible{outline:none}
+
+/* 활동 사진이 없을 때의 안내 */
+.gallery-empty{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;
+  padding:clamp(44px,6vw,68px) 24px clamp(40px,5.5vw,58px);
+  text-align:center;
+  background:radial-gradient(460px 280px at 50% 0%, rgba(201,164,92,.16), transparent 70%),#FFFDF8;
+  border:1.5px dashed rgba(201,164,92,.62);border-radius:var(--radius-l);
+  box-shadow:var(--shadow-card);
+}
+.gallery-empty::before,.gallery-empty::after{
+  content:"";position:absolute;width:130px;height:130px;border-radius:50%;
+  border:1px solid rgba(201,164,92,.22);pointer-events:none;
+}
+.gallery-empty::before{left:-52px;top:-52px}
+.gallery-empty::after{right:-52px;bottom:-52px}
+.gallery-empty-icon{
+  display:grid;place-items:center;width:78px;height:78px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#244472 0%,#1B365D 70%);
+  color:var(--gold-300);box-shadow:0 14px 28px rgba(27,54,93,.24);
+}
+.gallery-empty-icon svg{width:36px;height:36px}
+.gallery-empty-eyebrow{margin-top:20px;font-size:.86rem;font-weight:700;letter-spacing:.08em;color:var(--gold-700)}
+.gallery-empty h3{margin-top:8px;font-size:clamp(1.35rem,2.4vw,1.7rem);font-weight:800;line-height:1.42;letter-spacing:-.03em;color:var(--navy-800)}
+.gallery-empty-text{margin-top:12px;max-width:36em;font-size:.98rem;line-height:1.8;color:var(--ink-soft)}
+.gallery-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.gallery-empty-actions .btn{height:50px;padding:0 26px;font-size:.98rem}
+.btn-navy{background:var(--navy-700);color:var(--cream);box-shadow:0 12px 24px rgba(21,44,78,.2)}
+.btn-navy:hover{background:var(--navy-600);transform:translateY(-2px)}
+.btn-ghost{border:1px solid rgba(27,54,93,.32);background:#FFFDF8;color:var(--navy-700)}
+.btn-ghost:hover{background:#F6EFDD;border-color:var(--navy-700);transform:translateY(-2px)}
+
+/* 라이트박스 (사진 크게 보기) */
+body.lightbox-open{overflow:hidden}
+.lightbox{
+  position:fixed;inset:0;z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,3vw,36px);
+  background:rgba(8,18,34,.87);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.lightbox-dialog{
+  position:relative;display:flex;flex-direction:column;
+  width:min(100%,980px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  background:#FFFDF8;border-radius:var(--radius-l);overflow:hidden;
+  box-shadow:0 40px 90px rgba(0,0,0,.5);
+  animation:lightboxIn .22s ease;
+}
+@keyframes lightboxIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.lightbox-media{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:auto;background:#0E2038}
+.lightbox-media img{display:block;width:auto;height:auto;max-width:100%;max-height:min(68vh,720px);max-height:min(68dvh,720px);margin:0 auto;object-fit:contain}
+.lightbox-close{
+  position:absolute;top:12px;right:12px;z-index:3;
+  display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;
+  background:rgba(14,32,56,.74);color:#FCF8EC;cursor:pointer;transition:background-color .2s ease;
+}
+.lightbox-close:hover{background:var(--navy-600)}
+.lightbox-close svg{width:20px;height:20px}
+.lightbox-nav{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+  display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;
+  background:rgba(14,32,56,.62);color:#FCF8EC;cursor:pointer;transition:background-color .2s ease;
+}
+.lightbox-nav:hover{background:var(--navy-600)}
+.lightbox-nav svg{width:22px;height:22px}
+.lightbox-prev{left:12px}
+.lightbox-next{right:12px}
+.lightbox-close:focus-visible,.lightbox-nav:focus-visible{outline:2px solid var(--gold-300);outline-offset:2px}
+.lightbox-body{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;
+  padding:20px 26px 22px;border-top:1px solid rgba(201,164,92,.4);
+}
+.lightbox-meta{min-width:0;max-width:64ch}
+.lightbox-cat{
+  display:inline-block;padding:3px 11px;border-radius:999px;
+  background:#F4ECD7;border:1px solid rgba(201,164,92,.42);
+  font-size:.8rem;font-weight:700;letter-spacing:.02em;color:var(--gold-700);line-height:1.5;
+}
+.lightbox-title{margin-top:8px;font-size:1.25rem;font-weight:800;line-height:1.42;letter-spacing:-.03em;color:var(--navy-800)}
+.lightbox-desc{margin-top:6px;font-size:.97rem;line-height:1.75;color:#44556C}
+.lightbox-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;white-space:nowrap;padding-top:4px}
+.lightbox-date{font-size:.86rem;font-weight:700;color:var(--gold-700);font-variant-numeric:tabular-nums}
+.lightbox-counter{font-size:.86rem;font-weight:700;color:#7A889B;font-variant-numeric:tabular-nums}
+
 /* ---------- 반응형 ---------- */
 @media (max-width:1020px){
-  .main-nav{gap:22px}
-  .main-nav a{font-size:.92rem}
+  .main-nav{gap:16px}
+  .main-nav a{font-size:.9rem}
+  .gallery-grid{columns:2}
   .cred-list{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
   .cred-list li:nth-child(odd){border-left:0;padding-left:0}
   .cred-list li:nth-child(even){padding-right:0}
@@ -554,6 +690,29 @@ a.contact-value:hover{color:var(--gold-300)}
   .about-body p{font-size:.98rem;line-height:1.85}
   .leader-card{padding:28px 24px 26px;border-radius:20px}
   .leader-name{font-size:1.7rem}
+  .gallery-toolbar{margin-bottom:16px}
+  .gallery-grid{columns:1;column-gap:0}
+  .gallery-card{margin-bottom:16px}
+  .gallery-filter{padding:8px 15px;font-size:.88rem}
+  .gallery-body{padding:16px 18px 18px}
+  .gallery-empty{padding:36px 20px 34px;border-radius:20px}
+  .gallery-empty-icon{width:64px;height:64px}
+  .gallery-empty-icon svg{width:30px;height:30px}
+  .gallery-empty-eyebrow{margin-top:16px}
+  .gallery-empty-text br{display:none}
+  .gallery-empty-actions{flex-direction:column;align-items:stretch;width:100%;max-width:300px;margin-top:22px}
+  .gallery-empty-actions .btn{width:100%}
+  .lightbox{padding:10px}
+  .lightbox-dialog{border-radius:20px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  .lightbox-media img{max-height:56vh;max-height:56dvh}
+  .lightbox-close{width:40px;height:40px;top:10px;right:10px}
+  .lightbox-nav{width:40px;height:40px}
+  .lightbox-nav svg{width:18px;height:18px}
+  .lightbox-prev{left:8px}
+  .lightbox-next{right:8px}
+  .lightbox-body{padding:16px 18px 18px}
+  .lightbox-title{font-size:1.1rem}
+  .lightbox-side{flex-direction:row;align-items:baseline;gap:10px;margin-left:0}
   .program-card{padding:26px 22px 24px;border-radius:20px}
   .program-icon{width:58px;height:58px}
   .program-icon svg{width:30px;height:30px}
@@ -616,6 +775,7 @@ a.contact-value:hover{color:var(--gold-300)}
       <a href="#about">센터 소개</a>
       <a href="#programs">상담 프로그램</a>
       <a href="#education">교육 과정</a>
+      <a href="#gallery">활동 사진</a>
       <a href="#contact">상담 문의</a>
     </nav>
     <a class="btn-phone" href="tel:01077618273" aria-label="전화 상담 010-7761-8273">
@@ -883,7 +1043,43 @@ a.contact-value:hover{color:var(--gold-300)}
     </div>
   </section>
 
-  <!-- ===== 5. 오시는 길 · 상담 문의 ===== -->
+  <!-- ===== 5. 활동 사진 게시판 ===== -->
+  <section id="gallery" class="section section--gallery" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">활동 사진</p>
+        <h2 id="gallery-title" class="section-title">함께한 순간을<br>사진으로 전합니다</h2>
+        <p class="section-lead">상담과 교육 현장의 활동 모습을 이곳에 차례로 모아 둡니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+      </div>
+
+      <div class="gallery-toolbar" id="gallery-toolbar" hidden>
+        <div class="gallery-filters" id="gallery-filters" role="group" aria-label="활동 사진 분류"></div>
+        <p class="gallery-count" id="gallery-count" aria-live="polite"></p>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid" hidden></div>
+
+      <div class="gallery-empty" id="gallery-empty">
+        <span class="gallery-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="8.5" width="23" height="16.5" rx="3.2"/>
+            <circle cx="16" cy="16.8" r="4.4"/>
+            <path d="M11.5 8.5l1.7-2.7h5.6l1.7 2.7"/>
+            <circle cx="23.2" cy="12.2" r=".9" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <p class="gallery-empty-eyebrow">활동 사진 게시판</p>
+        <h3>첫 활동 사진이 등록되면<br>이곳에 게시됩니다</h3>
+        <p class="gallery-empty-text">상담, 코칭·타로 교육, 센터 소식 등 활동 모습을 사진으로 전해 드릴 예정입니다.<br>궁금한 점은 언제든 편하게 문의해 주세요.</p>
+        <div class="gallery-empty-actions">
+          <a class="btn btn-navy" href="#contact">상담 문의하기</a>
+          <a class="btn btn-ghost" href="#education">교육 문의하기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. 오시는 길 · 상담 문의 ===== -->
   <section id="contact" class="section section--contact" aria-labelledby="contact-title">
     <div class="container">
       <div class="section-head">
@@ -1023,11 +1219,272 @@ a.contact-value:hover{color:var(--gold-300)}
         <a href="#about">센터 소개</a>
         <a href="#programs">상담 프로그램</a>
         <a href="#education">교육 과정</a>
+        <a href="#gallery">활동 사진</a>
         <a href="#contact">상담 문의</a>
       </nav>
     </div>
   </div>
 </footer>
+
+<!-- ===== 활동 사진 라이트박스 ===== -->
+<div class="lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+  <div class="lightbox-dialog" role="document">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="사진 닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="lightbox-media">
+      <img id="lightbox-img" alt="">
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="이전 사진">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="다음 사진">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="lightbox-body">
+      <div class="lightbox-meta">
+        <span class="lightbox-cat" id="lightbox-cat"></span>
+        <h3 class="lightbox-title" id="lightbox-title"></h3>
+        <p class="lightbox-desc" id="lightbox-desc"></p>
+      </div>
+      <div class="lightbox-side">
+        <p class="lightbox-date" id="lightbox-date"></p>
+        <p class="lightbox-counter" id="lightbox-counter"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 활동 사진 게시판 =====
+   사진 추가 방법:
+   1) 사진 파일을 assets/gallery/ 폴더에 넣습니다. (예: assets/gallery/2026-12-20-coaching.jpg)
+   2) 아래 gallery 배열에 항목을 하나 추가합니다.
+      category: 'tarot'(타로 교육) | 'coaching'(코치 양성) | 'event'(외부 강연·행사) | 'news'(센터 소식)
+   항목이 하나 이상 있으면 카드 그리드·분류 필터·라이트박스가 바로 나타납니다. */
+(function(){
+  'use strict';
+
+  var CATEGORY_LABELS = {
+    tarot: '타로 교육',
+    coaching: '코치 양성',
+    event: '외부 강연·행사',
+    news: '센터 소식'
+  };
+  var CATEGORY_ORDER = ['tarot', 'coaching', 'event', 'news'];
+
+  var gallery = [
+    { src: 'assets/gallery/01-lecture-hall.jpg', category: 'event', title: '강당에서 진행한 외부 강연', desc: '강당에 모인 참가자들 앞에서 마이크를 잡고 강연을 진행한 현장입니다.', alt: '강당에서 참가자들을 앞에 두고 마이크로 강연하는 모습', w: 1050, h: 1050 },
+    { src: 'assets/gallery/02-osho-tarot-academy.jpg', category: 'tarot', title: '오쇼타로 아카데미 실전 상담 클래스', desc: '실전 상담 수업과 실습, 수료증 전달까지 이어진 오쇼타로 아카데미 클래스 현장입니다.', alt: '오쇼타로 아카데미 실전 상담 클래스 수업과 수료증 전달 모습을 모은 9컷 사진', w: 1024, h: 1024 },
+    { src: 'assets/gallery/03-tarot-level1-class.jpg', category: 'tarot', title: '타로심리상담사 1급 자격증반 강의', desc: '타로심리상담사 1급 자격증반 강의가 진행된 교실 현장입니다.', alt: '타로심리상담사 1급 자격증반 강의가 진행되는 교실', w: 1024, h: 1024 },
+    { src: 'assets/gallery/04-osho-tarot-experience.jpg', category: 'tarot', title: '오쇼타로 체험 및 교육 수업', desc: '오쇼타로를 체험하고 교육받는 수업 현장입니다.', alt: '오쇼타로 체험 및 교육 수업이 진행되는 강의실', w: 1024, h: 1024 },
+    { src: 'assets/gallery/05-coaching-class.jpg', category: 'coaching', title: "코치 양성 과정 '나를 소개합니다' 수업", desc: "'나를 소개합니다' 워크시트로 진행한 코치 양성 교육 강의실 수업입니다.", alt: "강의실 화면에 '나를 소개합니다' 워크시트가 띄워진 코칭 교육 수업", w: 1200, h: 1200 },
+    { src: 'assets/gallery/06-tarot-practice-group.jpg', category: 'tarot', title: '소그룹 타로·상담 실전 연습', desc: '테이블에 타로 카드를 펼쳐 놓고 소그룹으로 실전 연습을 진행한 현장입니다.', alt: '테이블에 타로 카드를 펼쳐 놓고 소그룹으로 실전 연습하는 모습', w: 1080, h: 486 },
+    { src: 'assets/gallery/07-center-classroom.jpg', category: 'coaching', title: '한국감정코칭심리상담센터 강의실 교육', desc: '센터 강의실에서 진행한 교육 현장입니다.', alt: '한국감정코칭심리상담센터 강의실에서 교육이 진행되는 모습', w: 1195, h: 896 },
+    { src: 'assets/gallery/08-tarot-reading-class.jpg', category: 'tarot', title: '실전 임상 기반 타로 리딩 수업', desc: '실전 임상 결과를 바탕으로 타로 리딩을 가르치는 수업 현장입니다.', alt: '실전 임상 기반 타로 리딩 수업 현장을 담은 홍보 이미지', w: 1200, h: 1200 },
+    { src: 'assets/gallery/09-tarot-reading-table.jpg', category: 'tarot', title: '소규모 테이블 타로 리딩·코칭 수업', desc: '테이블에 둘러앉아 타로 리딩과 코칭을 함께 진행한 소규모 수업 현장입니다.', alt: '테이블에 둘러앉아 타로 리딩과 코칭 수업을 진행하는 모습', w: 1200, h: 554 },
+    { src: 'assets/gallery/10-haesin-dong-tarot-class.jpg', category: 'event', title: '해신동1구역 도시재생사업 연계 타로 교육', desc: '지역 연계 사업으로 진행한 소그룹 타로 교육 현장입니다.', alt: '해신동 도시재생사업 현판이 걸린 강의실에서 소그룹 타로 교육을 진행하는 모습', w: 900, h: 1200 }
+  ];
+
+  var items = gallery.filter(function(item){
+    return item && typeof item.src === 'string' && item.src && CATEGORY_LABELS[item.category];
+  });
+
+  var grid = document.getElementById('gallery-grid');
+  var toolbar = document.getElementById('gallery-toolbar');
+  var filters = document.getElementById('gallery-filters');
+  var countEl = document.getElementById('gallery-count');
+  var empty = document.getElementById('gallery-empty');
+  var lightbox = document.getElementById('gallery-lightbox');
+  if (!grid || !toolbar || !filters || !countEl || !empty || !lightbox) return;
+
+  if (!items.length) {
+    grid.hidden = true;
+    toolbar.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+
+  /* ---------- 분류 필터 ---------- */
+  var currentFilter = 'all';
+  var visibleItems = [];
+
+  function makeFilterButton(key, label){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gallery-filter';
+    btn.dataset.filter = key;
+    btn.textContent = label;
+    btn.setAttribute('aria-pressed', key === currentFilter ? 'true' : 'false');
+    btn.addEventListener('click', function(){
+      currentFilter = key;
+      Array.prototype.forEach.call(filters.children, function(el){
+        el.setAttribute('aria-pressed', el === btn ? 'true' : 'false');
+      });
+      renderGrid();
+    });
+    return btn;
+  }
+
+  filters.appendChild(makeFilterButton('all', '전체'));
+  CATEGORY_ORDER.forEach(function(key){
+    if (items.some(function(it){ return it.category === key; })) {
+      filters.appendChild(makeFilterButton(key, CATEGORY_LABELS[key]));
+    }
+  });
+
+  /* ---------- 카드 그리드 ---------- */
+  function formatDate(date){
+    return typeof date === 'string' ? date.replace(/-/g, '.') : '';
+  }
+
+  function renderGrid(){
+    visibleItems = currentFilter === 'all' ? items.slice() : items.filter(function(it){ return it.category === currentFilter; });
+    grid.textContent = '';
+    visibleItems.forEach(function(item, idx){
+      grid.appendChild(makeCard(item, idx));
+    });
+    countEl.textContent = '총 ' + visibleItems.length + '장';
+  }
+
+  function makeCard(item, idx){
+    var card = document.createElement('article');
+    card.className = 'gallery-card';
+
+    var thumb = document.createElement('div');
+    thumb.className = 'gallery-thumb';
+    var img = document.createElement('img');
+    img.src = item.src;
+    img.alt = item.alt || item.title || '활동 사진';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    if (item.w && item.h) { img.width = item.w; img.height = item.h; }
+    img.addEventListener('error', function(){
+      img.remove();
+      thumb.classList.add('gallery-thumb--missing');
+      var fallback = document.createElement('span');
+      fallback.className = 'gallery-thumb-fallback';
+      fallback.textContent = CATEGORY_LABELS[item.category];
+      thumb.appendChild(fallback);
+    });
+    thumb.appendChild(img);
+
+    var badge = document.createElement('span');
+    badge.className = 'gallery-badge';
+    badge.textContent = CATEGORY_LABELS[item.category];
+    thumb.appendChild(badge);
+
+    var zoom = document.createElement('span');
+    zoom.className = 'gallery-zoom';
+    zoom.setAttribute('aria-hidden', 'true');
+    zoom.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.5v5M8.5 11h5"/></svg>';
+    thumb.appendChild(zoom);
+    card.appendChild(thumb);
+
+    var body = document.createElement('div');
+    body.className = 'gallery-body';
+    var title = document.createElement('h3');
+    title.className = 'gallery-title';
+    title.textContent = item.title || '';
+    body.appendChild(title);
+    if (item.desc) {
+      var desc = document.createElement('p');
+      desc.className = 'gallery-desc';
+      desc.textContent = item.desc;
+      body.appendChild(desc);
+    }
+    if (item.date) {
+      var date = document.createElement('p');
+      date.className = 'gallery-date';
+      date.textContent = formatDate(item.date);
+      body.appendChild(date);
+    }
+    card.appendChild(body);
+
+    var hit = document.createElement('button');
+    hit.type = 'button';
+    hit.className = 'gallery-card-hit';
+    hit.setAttribute('aria-label', (item.title || '활동 사진') + ' 크게 보기');
+    hit.addEventListener('click', function(){ openLightbox(idx); });
+    card.appendChild(hit);
+    return card;
+  }
+
+  /* ---------- 라이트박스 ---------- */
+  var lastFocused = null;
+  var currentIndex = 0;
+  var lbImg = document.getElementById('lightbox-img');
+  var lbCat = document.getElementById('lightbox-cat');
+  var lbTitle = document.getElementById('lightbox-title');
+  var lbDesc = document.getElementById('lightbox-desc');
+  var lbDate = document.getElementById('lightbox-date');
+  var lbCounter = document.getElementById('lightbox-counter');
+  var lbClose = document.getElementById('lightbox-close');
+  var lbPrev = document.getElementById('lightbox-prev');
+  var lbNext = document.getElementById('lightbox-next');
+
+  function showLightboxItem(){
+    var item = visibleItems[currentIndex];
+    if (!item) return;
+    lbImg.src = item.src;
+    lbImg.alt = item.alt || item.title || '활동 사진';
+    lbCat.textContent = CATEGORY_LABELS[item.category];
+    lbTitle.textContent = item.title || '';
+    lbDesc.textContent = item.desc || '';
+    lbDesc.hidden = !item.desc;
+    lbDate.textContent = formatDate(item.date);
+    lbDate.hidden = !item.date;
+    var multi = visibleItems.length > 1;
+    lbCounter.textContent = multi ? (currentIndex + 1) + ' / ' + visibleItems.length : '';
+    lbPrev.hidden = !multi;
+    lbNext.hidden = !multi;
+  }
+
+  function openLightbox(idx){
+    lastFocused = document.activeElement;
+    currentIndex = idx;
+    showLightboxItem();
+    lightbox.hidden = false;
+    document.body.classList.add('lightbox-open');
+    lbClose.focus();
+  }
+
+  function closeLightbox(){
+    lightbox.hidden = true;
+    document.body.classList.remove('lightbox-open');
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  }
+
+  function step(delta){
+    if (visibleItems.length < 2) return;
+    currentIndex = (currentIndex + delta + visibleItems.length) % visibleItems.length;
+    showLightboxItem();
+  }
+
+  lbClose.addEventListener('click', closeLightbox);
+  lbPrev.addEventListener('click', function(){ step(-1); });
+  lbNext.addEventListener('click', function(){ step(1); });
+  lightbox.addEventListener('click', function(e){ if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'Tab') {
+      var focusables = [lbClose, lbPrev, lbNext].filter(function(el){ return !el.hidden; });
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  toolbar.hidden = false;
+  empty.hidden = true;
+  grid.hidden = false;
+  renderGrid();
+})();
+</script>
 
 </body>
 </html>
