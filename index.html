@@ -575,6 +575,13 @@ a.contact-value:hover{color:var(--gold-300)}
 .gallery-empty-text{margin-top:12px;max-width:36em;font-size:.98rem;line-height:1.8;color:var(--ink-soft)}
 .gallery-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
 .gallery-empty-actions .btn{height:50px;padding:0 26px;font-size:.98rem}
+/* 사진이 아직 없는 분류 탭(예: 워크숍)을 눌렀을 때의 안내 */
+.gallery-empty--category{padding:clamp(34px,4.6vw,50px) 24px clamp(32px,4.2vw,46px)}
+.gallery-empty--category .gallery-empty-icon{width:64px;height:64px}
+.gallery-empty--category .gallery-empty-icon svg{width:30px;height:30px}
+.gallery-empty--category .gallery-empty-eyebrow{margin-top:16px}
+.gallery-empty--category h3{font-size:clamp(1.2rem,2.1vw,1.5rem);white-space:pre-line}
+.gallery-empty--category .gallery-empty-text{margin-top:8px}
 .btn-navy{background:var(--navy-700);color:var(--cream);box-shadow:0 12px 24px rgba(21,44,78,.2)}
 .btn-navy:hover{background:var(--navy-600);transform:translateY(-2px)}
 .btn-ghost{border:1px solid rgba(27,54,93,.32);background:#FFFDF8;color:var(--navy-700)}
@@ -696,6 +703,7 @@ body.lightbox-open{overflow:hidden}
   .gallery-filter{padding:8px 15px;font-size:.88rem}
   .gallery-body{padding:16px 18px 18px}
   .gallery-empty{padding:36px 20px 34px;border-radius:20px}
+  .gallery-empty--category{padding:30px 20px 28px}
   .gallery-empty-icon{width:64px;height:64px}
   .gallery-empty-icon svg{width:30px;height:30px}
   .gallery-empty-eyebrow{margin-top:16px}
@@ -1076,6 +1084,21 @@ body.lightbox-open{overflow:hidden}
           <a class="btn btn-ghost" href="#education">교육 문의하기</a>
         </div>
       </div>
+
+      <!-- 사진이 아직 없는 분류 탭(워크숍 등)을 눌렀을 때 보이는 안내 -->
+      <div class="gallery-empty gallery-empty--category" id="gallery-category-empty" role="status" aria-live="polite" hidden>
+        <span class="gallery-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="8.5" width="23" height="16.5" rx="3.2"/>
+            <circle cx="16" cy="16.8" r="4.4"/>
+            <path d="M11.5 8.5l1.7-2.7h5.6l1.7 2.7"/>
+            <circle cx="23.2" cy="12.2" r=".9" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <p class="gallery-empty-eyebrow" id="gallery-category-empty-eyebrow"></p>
+        <h3 id="gallery-category-empty-title"></h3>
+        <p class="gallery-empty-text">궁금한 점은 언제든 편하게 문의해 주세요.</p>
+      </div>
     </div>
   </section>
 
@@ -1260,18 +1283,22 @@ body.lightbox-open{overflow:hidden}
    사진 추가 방법:
    1) 사진 파일을 assets/gallery/ 폴더에 넣습니다. (예: assets/gallery/2026-12-20-coaching.jpg)
    2) 아래 gallery 배열에 항목을 하나 추가합니다.
-      category: 'tarot'(타로 교육) | 'coaching'(코치 양성) | 'event'(외부 강연·행사) | 'news'(센터 소식)
-   항목이 하나 이상 있으면 카드 그리드·분류 필터·라이트박스가 바로 나타납니다. */
+      category: 'tarot'(타로 교육) | 'coaching'(코치 양성) | 'workshop'(워크숍) | 'event'(외부 강연·행사) | 'news'(센터 소식)
+   항목이 하나 이상 있으면 카드 그리드·분류 필터·라이트박스가 바로 나타납니다.
+   'workshop'은 사진이 0장이어도 탭이 항상 보이고, 사진이 등록되면 그때부터 카드가 나타납니다. */
 (function(){
   'use strict';
 
   var CATEGORY_LABELS = {
     tarot: '타로 교육',
     coaching: '코치 양성',
+    workshop: '워크숍',
     event: '외부 강연·행사',
     news: '센터 소식'
   };
-  var CATEGORY_ORDER = ['tarot', 'coaching', 'event', 'news'];
+  var CATEGORY_ORDER = ['tarot', 'coaching', 'workshop', 'event', 'news'];
+  /* 사진이 아직 없어도 탭을 항상 보여 줄 분류 */
+  var ALWAYS_SHOWN_CATEGORIES = ['workshop'];
 
   var gallery = [
     { src: 'assets/gallery/01-lecture-hall.jpg', category: 'event', title: '강당에서 진행한 외부 강연', desc: '강당에 모인 참가자들 앞에서 마이크를 잡고 강연을 진행한 현장입니다.', alt: '강당에서 참가자들을 앞에 두고 마이크로 강연하는 모습', w: 1050, h: 1050 },
@@ -1296,13 +1323,17 @@ body.lightbox-open{overflow:hidden}
   var filters = document.getElementById('gallery-filters');
   var countEl = document.getElementById('gallery-count');
   var empty = document.getElementById('gallery-empty');
+  var categoryEmpty = document.getElementById('gallery-category-empty');
+  var categoryEmptyEyebrow = document.getElementById('gallery-category-empty-eyebrow');
+  var categoryEmptyTitle = document.getElementById('gallery-category-empty-title');
   var lightbox = document.getElementById('gallery-lightbox');
-  if (!grid || !toolbar || !filters || !countEl || !empty || !lightbox) return;
+  if (!grid || !toolbar || !filters || !countEl || !empty || !categoryEmpty || !categoryEmptyEyebrow || !categoryEmptyTitle || !lightbox) return;
 
-  if (!items.length) {
+  if (!items.length && !ALWAYS_SHOWN_CATEGORIES.length) {
     grid.hidden = true;
     toolbar.hidden = true;
     empty.hidden = false;
+    categoryEmpty.hidden = true;
     return;
   }
 
@@ -1329,7 +1360,8 @@ body.lightbox-open{overflow:hidden}
 
   filters.appendChild(makeFilterButton('all', '전체'));
   CATEGORY_ORDER.forEach(function(key){
-    if (items.some(function(it){ return it.category === key; })) {
+    var hasItems = items.some(function(it){ return it.category === key; });
+    if (hasItems || ALWAYS_SHOWN_CATEGORIES.indexOf(key) !== -1) {
       filters.appendChild(makeFilterButton(key, CATEGORY_LABELS[key]));
     }
   });
@@ -1346,6 +1378,16 @@ body.lightbox-open{overflow:hidden}
       grid.appendChild(makeCard(item, idx));
     });
     countEl.textContent = '총 ' + visibleItems.length + '장';
+
+    var noPhotos = visibleItems.length === 0;
+    grid.hidden = noPhotos;
+    empty.hidden = !(noPhotos && currentFilter === 'all');
+    categoryEmpty.hidden = !(noPhotos && currentFilter !== 'all');
+    if (!categoryEmpty.hidden) {
+      var label = CATEGORY_LABELS[currentFilter] || '';
+      categoryEmptyEyebrow.textContent = label;
+      categoryEmptyTitle.textContent = label + ' 사진이 등록되면\n이곳에 게시됩니다';
+    }
   }
 
   function makeCard(item, idx){
@@ -1481,8 +1523,6 @@ body.lightbox-open{overflow:hidden}
   });
 
   toolbar.hidden = false;
-  empty.hidden = true;
-  grid.hidden = false;
   renderGrid();
 })();
 </script>
