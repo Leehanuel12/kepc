@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한국감정코칭심리상담센터 | 마음의 변화, 삶의 변화를 함께합니다</title>
-<meta name="description" content="한국감정코칭심리상담센터는 심리상담, 코칭, 코치 양성 교육, 타로심리상담사 양성 교육을 함께합니다. 전주본사 · 광주 · 여수 · 대전.">
+<meta name="description" content="한국감정코칭심리상담센터는 심리상담, 코칭, 코치 양성 교육, 타로심리상담사 양성 교육을 함께합니다. 전주본사 · 광주 · 여수 · 대전. 홈페이지에서 상담 신청서를 작성해 문자·이메일로 보내실 수 있습니다.">
 <meta name="theme-color" content="#1B365D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B365D'/%3E%3Cpath d='M32 46C29.4 43.2 18.5 36.2 18.5 28.4A8 8 0 0 1 32 23.4 8 8 0 0 1 45.5 28.4C45.5 36.2 34.6 43.2 32 46Z' fill='%23D8B56A'/%3E%3C/svg%3E">
 <!--
@@ -12,6 +12,8 @@
   · 톤: 네이비 #1B365D + 골드 #C9A45C + 아이보리 #FBF7EC (포스터·명함과 결을 맞춤)
   · 순수 HTML/CSS + 활동 사진 게시판용 소형 스크립트(사진 목록·분류 필터·라이트박스)
   · 2026-12-16 활동 사진 게시판(갤러리) 섹션 추가 — 사진은 assets/gallery/ 에 추가 후 gallery 배열에 등록
+  · 2026-12-17 수강 후기(#reviews) · 상담 신청서(#apply) 섹션 추가 — 후기는 reviews 배열에 등록(비어 있으면 안내 패널),
+    신청서는 서버 전송 없이 문자(sms)·이메일(mailto)·복사(clipboard)로 보내도록 안내
   · 포스터·명함에서 확인된 정보만 사용했습니다. (지어낸 경력·후기·가격 없음)
 -->
 <style>
@@ -431,6 +433,7 @@ a.contact-value:hover{color:var(--gold-300)}
   margin-top:auto;padding-top:26px;
   font-size:.95rem;line-height:1.75;color:rgba(248,243,229,.78);
 }
+.contact-apply{margin-top:18px;align-self:flex-start;height:48px;padding:0 24px;font-size:.95rem}
 
 .branches-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px;padding:0 4px}
 .branches-head h3{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;color:var(--navy-800)}
@@ -754,6 +757,212 @@ body.lightbox-open{overflow:hidden}
   .btn-phone{width:38px;padding:0;font-size:0;gap:0;justify-content:center}
   .btn-phone svg{width:16px;height:16px}
 }
+/* ---------- 수강 후기 ---------- */
+.section--reviews{background:var(--ivory)}
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.review-card{
+  display:flex;flex-direction:column;min-width:0;
+  background:#FFFDF8;border:1px solid rgba(201,164,92,.32);border-radius:var(--radius-l);
+  padding:30px 28px 26px;box-shadow:var(--shadow-card);
+}
+.review-stars{display:flex;gap:2px;color:var(--gold-500)}
+.review-stars svg{width:17px;height:17px}
+.review-body{
+  margin-top:14px;font-size:1rem;line-height:1.9;color:#3B4C64;letter-spacing:-.01em;
+  white-space:pre-line;
+}
+.review-meta{
+  margin-top:auto;padding-top:18px;border-top:1px solid rgba(201,164,92,.28);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.review-avatar{
+  width:38px;height:38px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#244472 0%,#1B365D 70%);
+  color:var(--gold-300);display:grid;place-items:center;font-size:.95rem;font-weight:800;
+}
+.review-who{display:flex;flex-direction:column;min-width:0}
+.review-name{font-size:.96rem;font-weight:800;color:var(--navy-800);letter-spacing:-.01em;line-height:1.4}
+.review-field{font-size:.83rem;font-weight:700;color:var(--gold-700);line-height:1.5}
+.review-date{margin-left:auto;font-size:.8rem;font-weight:700;color:#7A889B;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 아직 내용이 없을 때의 안내 패널 (활동 사진 게시판 빈 상태와 같은 결) */
+.empty-panel{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:clamp(44px,6vw,68px) 24px clamp(40px,5.5vw,58px);
+  background:radial-gradient(460px 280px at 50% 0%, rgba(201,164,92,.16), transparent 70%),#FFFDF8;
+  border:1.5px dashed rgba(201,164,92,.62);border-radius:var(--radius-l);
+  box-shadow:var(--shadow-card);
+}
+.empty-panel::before,.empty-panel::after{
+  content:"";position:absolute;width:130px;height:130px;border-radius:50%;
+  border:1px solid rgba(201,164,92,.22);pointer-events:none;
+}
+.empty-panel::before{left:-52px;top:-52px}
+.empty-panel::after{right:-52px;bottom:-52px}
+.empty-panel-icon{
+  display:grid;place-items:center;width:78px;height:78px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#244472 0%,#1B365D 70%);
+  color:var(--gold-300);box-shadow:0 14px 28px rgba(27,54,93,.24);
+}
+.empty-panel-icon svg{width:36px;height:36px}
+.empty-panel-eyebrow{margin-top:20px;font-size:.86rem;font-weight:700;letter-spacing:.08em;color:var(--gold-700)}
+.empty-panel h3{margin-top:8px;font-size:clamp(1.35rem,2.4vw,1.7rem);font-weight:800;line-height:1.42;letter-spacing:-.03em;color:var(--navy-800)}
+.empty-panel-text{margin-top:12px;max-width:36em;font-size:.98rem;line-height:1.8;color:var(--ink-soft)}
+.empty-panel-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.empty-panel-actions .btn{height:50px;padding:0 26px;font-size:.98rem}
+
+/* ---------- 상담 신청 ---------- */
+.section--apply{
+  background:
+    radial-gradient(820px 480px at 90% 0%, rgba(201,164,92,.18), transparent 62%),
+    radial-gradient(620px 420px at 0% 100%, rgba(58,98,156,.3), transparent 62%),
+    linear-gradient(160deg,#1B365D 0%,#152C4E 55%,#10233C 100%);
+  color:var(--cream);
+}
+.section--apply .section-title{color:#FCF8EC}
+.section--apply .section-lead{color:rgba(248,243,229,.8)}
+.apply-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(26px,3.4vw,44px);align-items:start}
+.apply-guide{display:grid;gap:18px;padding-top:2px}
+.apply-steps{display:grid;gap:16px}
+.apply-steps li{display:flex;align-items:flex-start;gap:12px;font-size:.98rem;line-height:1.7;color:rgba(248,243,229,.88)}
+.apply-step-no{
+  width:26px;height:26px;flex:none;margin-top:2px;border-radius:50%;
+  background:rgba(216,181,106,.16);border:1px solid rgba(216,181,106,.45);
+  color:var(--gold-300);display:grid;place-items:center;
+  font-size:.82rem;font-weight:800;
+}
+.apply-steps strong{display:block;color:#FCF8EC;font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.apply-steps p{margin-top:2px;font-size:.92rem;color:rgba(248,243,229,.72);line-height:1.7}
+.apply-direct{
+  display:grid;gap:10px;padding:20px 22px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(216,181,106,.32);border-radius:var(--radius-m);
+}
+.apply-direct p{font-size:.84rem;font-weight:700;letter-spacing:.06em;color:var(--gold-300)}
+.apply-direct a{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:1.02rem;font-weight:700;color:#FCF8EC;text-decoration:none;letter-spacing:.01em;
+}
+.apply-direct a:hover{color:var(--gold-300)}
+.apply-direct svg{width:17px;height:17px;flex:none;color:var(--gold-300)}
+
+.apply-card{
+  background:#FFFDF8;border:1px solid rgba(201,164,92,.4);border-radius:var(--radius-l);
+  padding:clamp(24px,3vw,36px);
+  box-shadow:0 26px 50px rgba(6,16,32,.28);
+  color:var(--ink);
+}
+.apply-form{display:grid;gap:18px}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{display:grid;gap:7px;min-width:0}
+.field label{
+  display:flex;align-items:center;gap:7px;
+  font-size:.93rem;font-weight:700;color:var(--navy-800);letter-spacing:-.01em;
+}
+.field .req,.field .opt{
+  padding:1px 8px;border-radius:999px;
+  font-size:.72rem;font-weight:700;letter-spacing:.04em;
+  background:#F4ECD7;border:1px solid rgba(201,164,92,.42);color:var(--gold-700);
+}
+.field .req{background:var(--navy-700);border-color:var(--navy-700);color:var(--gold-200)}
+.field input,.field select,.field textarea{
+  width:100%;font:inherit;font-size:1rem;color:var(--ink);
+  background:#FCFAF3;border:1px solid rgba(27,54,93,.22);border-radius:12px;
+  padding:13px 15px;line-height:1.5;letter-spacing:-.01em;
+  transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.field select{
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B365D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:16px 16px;
+  padding-right:42px;cursor:pointer;
+}
+.field textarea{resize:vertical;min-height:126px;line-height:1.7}
+.field input::placeholder,.field textarea::placeholder{color:#93A0B2;font-weight:400}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--gold-500);background:#FFFDF8;
+  box-shadow:0 0 0 3px rgba(201,164,92,.24);
+}
+.field.has-error input,.field.has-error select{border-color:#C0574F;background:#FDF5F2}
+.field.has-error input:focus,.field.has-error select:focus{box-shadow:0 0 0 3px rgba(192,87,79,.18)}
+.field-error{margin:0;font-size:.86rem;font-weight:700;line-height:1.5;color:#A83B33}
+.field-count{margin:0;justify-self:end;font-size:.8rem;font-weight:600;color:#7A889B;font-variant-numeric:tabular-nums}
+.apply-note{display:flex;align-items:flex-start;gap:8px;margin-top:2px;font-size:.87rem;line-height:1.65;color:#5F6F85}
+.apply-note svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--gold-600)}
+.apply-submit{width:100%;margin-top:4px}
+
+/* 신청 내용 확인 화면 */
+.apply-summary{display:grid;gap:16px}
+.apply-summary .btn-gold{box-shadow:0 10px 20px rgba(138,104,43,.22)}
+.summary-eyebrow{font-size:.84rem;font-weight:800;letter-spacing:.08em;color:var(--gold-700)}
+.summary-title{
+  margin-top:-6px;font-size:clamp(1.3rem,2.2vw,1.58rem);font-weight:800;
+  letter-spacing:-.03em;color:var(--navy-800);outline:none;
+}
+.summary-list{display:grid;border-top:1px solid rgba(201,164,92,.4)}
+.summary-row{
+  display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px 0;
+  border-bottom:1px solid rgba(201,164,92,.26);
+}
+.summary-row dt{font-size:.9rem;font-weight:700;color:#5F6F85;letter-spacing:.01em;line-height:1.7}
+.summary-row dd{
+  margin:0;font-size:.98rem;line-height:1.7;color:var(--ink);
+  white-space:pre-line;overflow-wrap:anywhere;
+}
+.summary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.summary-actions .btn{width:100%;height:50px;padding:0 12px;font-size:.94rem;gap:7px}
+.summary-actions .btn svg{width:17px;height:17px;flex:none}
+.btn-line{border:1px solid rgba(27,54,93,.3);background:#FBF6E9;color:var(--navy-700)}
+.btn-line:hover{background:#F4ECD7;border-color:var(--navy-700);transform:translateY(-2px)}
+.btn.is-copied{background:#E8F0E1;border-color:#5E8A4E;color:#3F6132}
+.summary-status{margin:0;font-size:.89rem;font-weight:700;line-height:1.6;color:var(--navy-700)}
+.summary-status:empty{display:none}
+.apply-raw{
+  width:100%;font:inherit;font-size:.88rem;line-height:1.65;color:#3B4C64;
+  background:#FBF6E9;border:1px solid rgba(201,164,92,.5);border-radius:12px;
+  padding:12px 14px;resize:vertical;
+}
+.apply-hint{margin:0;font-size:.83rem;line-height:1.65;color:#7A889B}
+.summary-back{
+  justify-self:start;padding:6px 0;border:0;background:none;cursor:pointer;
+  font-size:.9rem;font-weight:700;color:#5F6F85;text-decoration:underline;text-underline-offset:3px;
+}
+.summary-back:hover{color:var(--navy-700)}
+
+@media (max-width:1100px){
+  .main-nav{gap:16px}
+  .main-nav a{font-size:.9rem}
+  .header-inner{gap:18px}
+}
+@media (max-width:960px){
+  .main-nav{display:none}
+  .btn-phone{margin-left:auto}
+}
+@media (max-width:1020px){
+  .review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .apply-grid{grid-template-columns:1fr;gap:28px}
+  .apply-guide{gap:16px}
+}
+@media (max-width:640px){
+  .review-grid{grid-template-columns:1fr;gap:16px}
+  .review-card{padding:24px 20px 22px;border-radius:20px}
+  .review-body{font-size:.97rem;line-height:1.85}
+  .empty-panel{padding:36px 20px 34px;border-radius:20px}
+  .empty-panel-icon{width:64px;height:64px}
+  .empty-panel-icon svg{width:30px;height:30px}
+  .empty-panel-eyebrow{margin-top:16px}
+  .empty-panel-text br{display:none}
+  .empty-panel-actions{flex-direction:column;align-items:stretch;width:100%;max-width:300px;margin-top:22px}
+  .empty-panel-actions .btn{width:100%}
+  .apply-card{border-radius:20px}
+  .field-row{grid-template-columns:1fr;gap:16px}
+  .field input,.field select,.field textarea{font-size:16px}
+  .summary-actions{grid-template-columns:1fr}
+  .summary-row{grid-template-columns:88px minmax(0,1fr);gap:10px}
+  .summary-row dt{font-size:.86rem}
+  .apply-direct{padding:18px 18px}
+}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -784,7 +993,8 @@ body.lightbox-open{overflow:hidden}
       <a href="#programs">상담 프로그램</a>
       <a href="#education">교육 과정</a>
       <a href="#gallery">활동 사진</a>
-      <a href="#contact">상담 문의</a>
+      <a href="#reviews">수강 후기</a>
+      <a href="#apply">상담 신청</a>
     </nav>
     <a class="btn-phone" href="tel:01077618273" aria-label="전화 상담 010-7761-8273">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
@@ -804,7 +1014,7 @@ body.lightbox-open{overflow:hidden}
         <p class="hero-quote">“무심코 던진 한마디가 가족과 타인에게 상처를 줍니다.”</p>
         <p class="hero-lead">전문적인 심리상담과 맞춤형 코칭으로 마음의 어려움을 함께하고, 타로심리상담사·코치로 성장하려는 분들을 위한 교육을 진행합니다.</p>
         <div class="hero-actions">
-          <a class="btn btn-gold" href="#contact">상담 문의하기</a>
+          <a class="btn btn-gold" href="#apply">상담 신청하기</a>
           <a class="btn btn-outline" href="#programs">프로그램 보기</a>
         </div>
       </div>
@@ -912,7 +1122,7 @@ body.lightbox-open{overflow:hidden}
             <span class="meta-label">상담 비용</span>
             <span>문의 시 안내</span>
           </div>
-          <a class="text-link" href="#contact">상담 문의하기
+          <a class="text-link" href="#apply">상담 신청하기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </article>
@@ -935,7 +1145,7 @@ body.lightbox-open{overflow:hidden}
             <span class="meta-label">상담 비용</span>
             <span>문의 시 안내</span>
           </div>
-          <a class="text-link" href="#contact">상담 문의하기
+          <a class="text-link" href="#apply">상담 신청하기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </article>
@@ -1005,7 +1215,7 @@ body.lightbox-open{overflow:hidden}
               <dd>문의 시 안내</dd>
             </div>
           </dl>
-          <a class="text-link edu-link" href="#contact">교육 문의하기
+          <a class="text-link edu-link" href="#apply">교육 문의·신청하기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </article>
@@ -1038,7 +1248,7 @@ body.lightbox-open{overflow:hidden}
               <dd>문의 시 안내</dd>
             </div>
           </dl>
-          <a class="text-link edu-link" href="#contact">교육 문의하기
+          <a class="text-link edu-link" href="#apply">교육 문의·신청하기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </article>
@@ -1102,7 +1312,167 @@ body.lightbox-open{overflow:hidden}
     </div>
   </section>
 
-  <!-- ===== 6. 오시는 길 · 상담 문의 ===== -->
+  <!-- ===== 6. 수강 후기 ===== -->
+  <section id="reviews" class="section section--reviews" aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">수강 후기</p>
+        <h2 id="reviews-title" class="section-title">함께한 분들의<br>이야기</h2>
+        <p class="section-lead">상담과 교육에 참여하신 분들이 남겨 주신 후기를 모아 둡니다. 실제로 남겨 주신 글만, 동의를 받은 범위에서 게시합니다.</p>
+      </div>
+
+      <!-- 후기가 하나라도 등록되면 이 그리드가 나타나고 안내 패널은 숨겨집니다 (아래 reviews 배열 참고) -->
+      <div class="review-grid" id="review-grid" hidden></div>
+
+      <div class="empty-panel" id="review-empty">
+        <span class="empty-panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M27 18.5a3.5 3.5 0 0 1-3.5 3.5H12l-5.5 4v-4A3.5 3.5 0 0 1 3.5 18.5v-9A3.5 3.5 0 0 1 7 6h16.5A3.5 3.5 0 0 1 27 9.5Z"/>
+            <path d="M10 11.5h12M10 16h8"/>
+          </svg>
+        </span>
+        <p class="empty-panel-eyebrow">수강 후기</p>
+        <h3>수강생·내담자 후기가<br>등록되면 이곳에 게시됩니다</h3>
+        <p class="empty-panel-text">상담과 교육을 마치신 분들의 후기를 모아 전해 드릴 예정입니다.<br>궁금한 점은 언제든 편하게 문의해 주세요.</p>
+        <div class="empty-panel-actions">
+          <a class="btn btn-navy" href="#apply">상담 신청하기</a>
+          <a class="btn btn-ghost" href="#contact">전화·이메일 문의</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. 상담 신청 ===== -->
+  <section id="apply" class="section section--apply" aria-labelledby="apply-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow eyebrow--onDark">상담 신청</p>
+        <h2 id="apply-title" class="section-title">상담·교육 신청서</h2>
+        <p class="section-lead">아래 내용을 적어 주시면 신청서가 만들어집니다. 문자 또는 이메일로 보내 주시면 확인 후 연락드립니다.</p>
+      </div>
+
+      <div class="apply-grid">
+        <div class="apply-guide">
+          <ol class="apply-steps">
+            <li>
+              <span class="apply-step-no" aria-hidden="true">1</span>
+              <div>
+                <strong>신청 내용 작성</strong>
+                <p>성함과 연락처, 희망 분야·지점을 적어 주세요.</p>
+              </div>
+            </li>
+            <li>
+              <span class="apply-step-no" aria-hidden="true">2</span>
+              <div>
+                <strong>확인 후 보내기</strong>
+                <p>문자 · 이메일 · 복사 중 편한 방법을 고르시면 됩니다.</p>
+              </div>
+            </li>
+            <li>
+              <span class="apply-step-no" aria-hidden="true">3</span>
+              <div>
+                <strong>연락</strong>
+                <p>내용을 확인한 뒤 전화나 문자로 연락드립니다.</p>
+              </div>
+            </li>
+          </ol>
+          <div class="apply-direct">
+            <p>바로 이야기하고 싶으시면</p>
+            <a href="tel:01077618273">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+              010-7761-8273
+            </a>
+            <a href="mailto:feliex9@naver.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg>
+              feliex9@naver.com
+            </a>
+          </div>
+        </div>
+
+        <div class="apply-card">
+          <form id="apply-form" class="apply-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="apply-name">성함 <span class="req">필수</span></label>
+                <input id="apply-name" name="name" type="text" autocomplete="name" maxlength="30" placeholder="예: 홍길동" aria-describedby="apply-name-error">
+                <p class="field-error" id="apply-name-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="apply-phone">연락처 <span class="req">필수</span></label>
+                <input id="apply-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" aria-describedby="apply-phone-error">
+                <p class="field-error" id="apply-phone-error" hidden></p>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="apply-field">희망 분야 <span class="opt">선택</span></label>
+                <select id="apply-field" name="field">
+                  <option value="">선택해 주세요</option>
+                  <option value="심리상담">심리상담</option>
+                  <option value="코칭">코칭</option>
+                  <option value="코치 양성 과정">코치 양성 과정</option>
+                  <option value="타로심리상담사 양성 과정">타로심리상담사 양성 과정</option>
+                  <option value="워크숍·외부강연">워크숍·외부강연</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="apply-branch">희망 지점 <span class="opt">선택</span></label>
+                <select id="apply-branch" name="branch">
+                  <option value="">선택해 주세요</option>
+                  <option value="전주 본사">전주 본사</option>
+                  <option value="광주">광주</option>
+                  <option value="여수">여수</option>
+                  <option value="대전">대전</option>
+                  <option value="온라인">온라인</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-message">상담·문의 내용 <span class="opt">선택</span></label>
+              <textarea id="apply-message" name="message" rows="5" maxlength="800" placeholder="궁금하신 점이나 상담받고 싶은 내용을 편하게 적어 주세요."></textarea>
+              <p class="field-count" id="apply-message-count">0 / 800</p>
+            </div>
+            <p class="apply-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="9.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+              <span>적어 주신 내용은 이 페이지에 저장되지 않습니다. 다음 화면에서 문자나 이메일로 보내 주시면 접수됩니다.</span>
+            </p>
+            <button class="btn btn-gold apply-submit" type="submit">신청 내용 확인하기</button>
+          </form>
+
+          <!-- 신청 내용 확인 · 보내기 화면 (입력값 검증을 통과하면 나타남) -->
+          <div class="apply-summary" id="apply-summary" hidden>
+            <p class="summary-eyebrow">신청 내용 확인</p>
+            <h3 class="summary-title" id="summary-title" tabindex="-1">이 내용으로 보낼까요?</h3>
+            <dl class="summary-list" id="summary-list"></dl>
+            <div class="summary-actions">
+              <a class="btn btn-gold" id="apply-sms" href="#apply">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5a2.5 2.5 0 0 1-2.5 2.5H8l-4.5 3.2V6.5A2.5 2.5 0 0 1 6 4h12.5A2.5 2.5 0 0 1 21 6.5Z"/></svg>
+                문자로 신청하기
+              </a>
+              <a class="btn btn-navy" id="apply-mail" href="#apply">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3.5 6l8.5 6.5L20.5 6"/></svg>
+                이메일로 보내기
+              </a>
+              <button type="button" class="btn btn-line" id="apply-copy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                신청 내용 복사하기
+              </button>
+              <a class="btn btn-line" href="tel:01077618273">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+                전화로 상담하기
+              </a>
+            </div>
+            <p class="summary-status" id="apply-status" role="status" aria-live="polite"></p>
+            <textarea class="apply-raw" id="apply-raw" readonly rows="9" hidden aria-label="보낼 신청 내용"></textarea>
+            <p class="apply-hint">휴대폰에서는 문자·메일 앱이 열립니다. PC에서 문자나 메일 앱이 열리지 않으면 신청 내용 복사하기를 눌러 붙여 넣어 주세요.</p>
+            <button type="button" class="summary-back" id="apply-back">← 내용 수정하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. 오시는 길 · 상담 문의 ===== -->
   <section id="contact" class="section section--contact" aria-labelledby="contact-title">
     <div class="container">
       <div class="section-head">
@@ -1144,6 +1514,7 @@ body.lightbox-open{overflow:hidden}
             </li>
           </ul>
           <p class="contact-message">처음 연락하실 때 궁금하신 점(상담 방법, 일정, 비용 등)을 편하게 물어보세요.</p>
+          <a class="btn btn-outline contact-apply" href="#apply">상담 신청서 작성하기</a>
         </div>
 
         <div class="branches" aria-label="전국 지점 안내">
@@ -1243,7 +1614,9 @@ body.lightbox-open{overflow:hidden}
         <a href="#programs">상담 프로그램</a>
         <a href="#education">교육 과정</a>
         <a href="#gallery">활동 사진</a>
-        <a href="#contact">상담 문의</a>
+        <a href="#reviews">수강 후기</a>
+        <a href="#apply">상담 신청</a>
+        <a href="#contact">오시는 길·문의</a>
       </nav>
     </div>
   </div>
@@ -1541,6 +1914,340 @@ body.lightbox-open{overflow:hidden}
 
   toolbar.hidden = false;
   renderGrid();
+})();
+</script>
+
+<script>
+/* ===== 수강 후기 =====
+   후기 추가 방법: 아래 reviews 배열에 항목을 하나씩 넣습니다. (지어낸 후기는 넣지 마세요)
+   { name: '김○○', field: '타로심리상담사 양성 과정', rating: 5, date: '2026-12-20', body: '후기 내용' }
+   · name(이름 또는 '익명')과 body(후기 내용)만 있으면 나머지는 빼도 됩니다.
+   · rating 은 1~5 (없으면 별점을 표시하지 않습니다). date 는 'YYYY-MM-DD'.
+   · 배열이 비어 있으면 "후기가 등록되면 이곳에 게시됩니다" 안내 패널이 보입니다. */
+(function(){
+  'use strict';
+
+  var reviews = [
+    /* 예시 (실제 후기를 받으면 주석을 풀고 내용을 바꿔 주세요)
+    { name: '김○○', field: '타로심리상담사 양성 과정', rating: 5, date: '2026-12-20', body: '수업이 이해하기 쉽게 진행되어 좋았습니다.' }
+    */
+  ];
+
+  var grid = document.getElementById('review-grid');
+  var empty = document.getElementById('review-empty');
+  if (!grid || !empty) return;
+
+  var items = (Object.prototype.toString.call(reviews) === '[object Array]' ? reviews : []).filter(function(item){
+    return item && typeof item.body === 'string' && item.body.replace(/\s/g, '');
+  });
+
+  if (!items.length) {
+    grid.hidden = true;
+    grid.textContent = '';
+    empty.hidden = false;
+    return;
+  }
+
+  var STAR = '<path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="'; // + 'currentColor' | 'none'
+
+  function starGroup(rating){
+    var wrap = document.createElement('div');
+    wrap.className = 'review-stars';
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', '별점 ' + rating + '점 (5점 만점)');
+    for (var i = 1; i <= 5; i++) {
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = STAR + (i <= rating ? 'currentColor' : 'none') + '"/>';
+      if (i > rating) svg.style.opacity = '.4';
+      wrap.appendChild(svg);
+    }
+    return wrap;
+  }
+
+  empty.hidden = true;
+  grid.textContent = '';
+  grid.hidden = false;
+
+  items.forEach(function(item){
+    var card = document.createElement('article');
+    card.className = 'review-card';
+
+    var rating = Math.round(Number(item.rating));
+    if (rating >= 1 && rating <= 5) card.appendChild(starGroup(rating));
+
+    var body = document.createElement('p');
+    body.className = 'review-body';
+    body.textContent = '\u201C' + String(item.body).replace(/^\s+|\s+$/g, '') + '\u201D';
+    card.appendChild(body);
+
+    var meta = document.createElement('div');
+    meta.className = 'review-meta';
+
+    var who = document.createElement('span');
+    who.className = 'review-avatar';
+    who.setAttribute('aria-hidden', 'true');
+    who.textContent = String(item.name || '후기').replace(/^\s+|\s+$/g, '').charAt(0) || '후';
+    meta.appendChild(who);
+
+    var box = document.createElement('div');
+    box.className = 'review-who';
+    var name = document.createElement('span');
+    name.className = 'review-name';
+    name.textContent = item.name ? String(item.name) : '익명';
+    box.appendChild(name);
+    if (item.field) {
+      var field = document.createElement('span');
+      field.className = 'review-field';
+      field.textContent = String(item.field);
+      box.appendChild(field);
+    }
+    meta.appendChild(box);
+
+    if (item.date) {
+      var date = document.createElement('span');
+      date.className = 'review-date';
+      date.textContent = String(item.date).replace(/-/g, '.');
+      meta.appendChild(date);
+    }
+
+    card.appendChild(meta);
+    grid.appendChild(card);
+  });
+})();
+</script>
+
+<script>
+/* ===== 상담 신청서 =====
+   GitHub Pages 정적 사이트라 서버로 전송되지 않습니다. 그래서 "접수 완료"를 흉내내지 않고,
+   입력값을 검증한 뒤 신청 내용을 한눈에 보여 주고 문자(SMS) · 이메일(mailto) · 복사(clipboard)로
+   직접 보내도록 안내합니다. 연락처: 010-7761-8273 / feliex9@naver.com */
+(function(){
+  'use strict';
+
+  var form = document.getElementById('apply-form');
+  var summary = document.getElementById('apply-summary');
+  var summaryList = document.getElementById('summary-list');
+  var summaryTitle = document.getElementById('summary-title');
+  var statusEl = document.getElementById('apply-status');
+  var rawEl = document.getElementById('apply-raw');
+  var copyBtn = document.getElementById('apply-copy');
+  var smsLink = document.getElementById('apply-sms');
+  var mailLink = document.getElementById('apply-mail');
+  var backBtn = document.getElementById('apply-back');
+  var nameIn = document.getElementById('apply-name');
+  var phoneIn = document.getElementById('apply-phone');
+  var fieldIn = document.getElementById('apply-field');
+  var branchIn = document.getElementById('apply-branch');
+  var msgIn = document.getElementById('apply-message');
+  var nameErr = document.getElementById('apply-name-error');
+  var phoneErr = document.getElementById('apply-phone-error');
+  var msgCount = document.getElementById('apply-message-count');
+  if (!form || !summary || !summaryList || !summaryTitle || !statusEl || !rawEl || !copyBtn || !smsLink || !mailLink || !backBtn || !nameIn || !phoneIn || !fieldIn || !branchIn || !msgIn || !nameErr || !phoneErr) return;
+
+  var SMS_NUMBER = '01077618273';
+  var MAIL_TO = 'feliex9@naver.com';
+  var currentText = '';
+  var copyTimer = 0;
+  var copyLabel = copyBtn.innerHTML;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function digits(value){
+    return String(value == null ? '' : value).replace(/[^0-9]/g, '');
+  }
+
+  function formatPhone(value){
+    var d = digits(value);
+    if (!d) return '';
+    if (d.indexOf('02') === 0) {
+      if (d.length === 9) return '02-' + d.slice(2, 5) + '-' + d.slice(5);
+      if (d.length === 10) return '02-' + d.slice(2, 6) + '-' + d.slice(6);
+    }
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 9) return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+    return value;
+  }
+
+  function wrapOf(input){
+    return input.parentNode && input.parentNode.classList ? input.parentNode : null;
+  }
+
+  function setError(input, messageEl, message){
+    var wrap = wrapOf(input);
+    if (wrap) wrap.classList.add('has-error');
+    input.setAttribute('aria-invalid', 'true');
+    messageEl.textContent = message;
+    messageEl.hidden = false;
+  }
+
+  function clearError(input, messageEl){
+    var wrap = wrapOf(input);
+    if (wrap) wrap.classList.remove('has-error');
+    input.removeAttribute('aria-invalid');
+    messageEl.textContent = '';
+    messageEl.hidden = true;
+  }
+
+  function validate(){
+    var firstInvalid = null;
+    var name = nameIn.value.replace(/^\s+|\s+$/g, '');
+    var phoneDigits = digits(phoneIn.value);
+
+    if (!name) {
+      setError(nameIn, nameErr, '성함을 적어 주세요.');
+      firstInvalid = firstInvalid || nameIn;
+    } else {
+      clearError(nameIn, nameErr);
+    }
+
+    if (!phoneDigits) {
+      setError(phoneIn, phoneErr, '연락처를 적어 주세요.');
+      firstInvalid = firstInvalid || phoneIn;
+    } else if (!/^0[0-9]{8,10}$/.test(phoneDigits)) {
+      setError(phoneIn, phoneErr, '연락처를 숫자로 정확히 적어 주세요. (예: 010-1234-5678)');
+      firstInvalid = firstInvalid || phoneIn;
+    } else {
+      clearError(phoneIn, phoneErr);
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function buildData(){
+    var name = nameIn.value.replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' ');
+    var phone = formatPhone(phoneIn.value);
+    var field = fieldIn.value;
+    var branch = branchIn.value;
+    var message = msgIn.value.replace(/^\s+|\s+$/g, '');
+
+    var lines = ['[한국감정코칭심리상담센터 상담 신청]', '', '성함: ' + name, '연락처: ' + phone];
+    if (field) lines.push('희망 분야: ' + field);
+    if (branch) lines.push('희망 지점: ' + branch);
+    if (message) {
+      lines.push('');
+      lines.push('상담·문의 내용:');
+      lines.push(message);
+    }
+    lines.push('');
+    lines.push('(홈페이지 상담 신청서에서 보냄)');
+
+    return { name: name, phone: phone, field: field, branch: branch, message: message, text: lines.join('\n') };
+  }
+
+  function renderSummary(data){
+    summaryList.textContent = '';
+    var rows = [['성함', data.name], ['연락처', data.phone]];
+    if (data.field) rows.push(['희망 분야', data.field]);
+    if (data.branch) rows.push(['희망 지점', data.branch]);
+    if (data.message) rows.push(['상담·문의 내용', data.message]);
+
+    rows.forEach(function(row){
+      var wrap = document.createElement('div');
+      wrap.className = 'summary-row';
+      var dt = document.createElement('dt');
+      dt.textContent = row[0];
+      var dd = document.createElement('dd');
+      dd.textContent = row[1];
+      wrap.appendChild(dt);
+      wrap.appendChild(dd);
+      summaryList.appendChild(wrap);
+    });
+  }
+
+  function resetCopyButton(){
+    window.clearTimeout(copyTimer);
+    copyBtn.classList.remove('is-copied');
+    copyBtn.innerHTML = copyLabel;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!validate()) return;
+
+    var data = buildData();
+    currentText = data.text;
+    renderSummary(data);
+
+    var subject = '[상담 신청] ' + data.name + (data.field ? ' / ' + data.field : '');
+    smsLink.href = 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(data.text);
+    mailLink.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(data.text);
+
+    rawEl.value = data.text;
+    rawEl.hidden = true;
+    statusEl.textContent = '';
+    resetCopyButton();
+
+    form.hidden = true;
+    summary.hidden = false;
+    try { summaryTitle.focus({ preventScroll: true }); } catch (err) { summaryTitle.focus(); }
+    if (summary.scrollIntoView) {
+      summary.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+
+  backBtn.addEventListener('click', function(){
+    summary.hidden = true;
+    form.hidden = false;
+    statusEl.textContent = '';
+    rawEl.hidden = true;
+    nameIn.focus();
+    if (form.scrollIntoView) {
+      form.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+      var helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.top = '0';
+      helper.style.left = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(helper);
+      if (ok) resolve(); else reject(new Error('copy-failed'));
+    });
+  }
+
+  copyBtn.addEventListener('click', function(){
+    if (!currentText) return;
+    copyText(currentText).then(function(){
+      copyBtn.textContent = '복사했어요 ✓';
+      copyBtn.classList.add('is-copied');
+      statusEl.textContent = '신청 내용을 복사했어요. 문자나 메시지에 붙여 넣어 보내 주세요.';
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(resetCopyButton, 2600);
+    }).catch(function(){
+      rawEl.value = currentText;
+      rawEl.hidden = false;
+      rawEl.focus();
+      rawEl.select();
+      statusEl.textContent = '자동 복사가 되지 않아 아래에 신청 내용을 띄웠어요. 길게 눌러 복사해 주세요.';
+    });
+  });
+
+  msgIn.addEventListener('input', function(){
+    if (msgCount) msgCount.textContent = msgIn.value.length + ' / 800';
+  });
+  nameIn.addEventListener('input', function(){ clearError(nameIn, nameErr); });
+  phoneIn.addEventListener('input', function(){ clearError(phoneIn, phoneErr); });
+  phoneIn.addEventListener('blur', function(){
+    var formatted = formatPhone(phoneIn.value);
+    if (formatted) phoneIn.value = formatted;
+  });
 })();
 </script>
 
