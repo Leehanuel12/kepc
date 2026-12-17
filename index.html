@@ -1948,7 +1948,7 @@ body.lightbox-open{overflow:hidden}
     return;
   }
 
-  var STAR = '<path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="'; // + 'currentColor' | 'none'
+  var STAR_D = 'M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9Z';
 
   function starGroup(rating){
     var wrap = document.createElement('div');
@@ -1959,8 +1959,14 @@ body.lightbox-open{overflow:hidden}
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('aria-hidden', 'true');
-      svg.innerHTML = STAR + (i <= rating ? 'currentColor' : 'none') + '"/>';
-      if (i > rating) svg.style.opacity = '.4';
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', STAR_D);
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.4');
+      path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('fill', i <= rating ? 'currentColor' : 'none');
+      if (i > rating) svg.setAttribute('opacity', '.4');
+      svg.appendChild(path);
       wrap.appendChild(svg);
     }
     return wrap;
