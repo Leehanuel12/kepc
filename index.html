@@ -546,6 +546,18 @@ a.contact-value:hover{color:var(--gold-300)}
 }
 .gallery-zoom svg{width:18px;height:18px}
 .gallery-card:hover .gallery-zoom,.gallery-card:focus-within .gallery-zoom{opacity:1;transform:none}
+/* 영상 카드: 썸네일 위에 얹는 재생 배지 */
+.gallery-play{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 18px 9px 15px;border-radius:999px;
+  background:rgba(14,32,56,.84);color:#FCF8EC;
+  font-size:.9rem;font-weight:800;letter-spacing:.02em;line-height:1.2;font-variant-numeric:tabular-nums;
+  box-shadow:0 10px 24px rgba(0,0,0,.3);pointer-events:none;
+  transition:background-color .2s ease,transform .25s ease;
+}
+.gallery-play svg{width:16px;height:16px;flex:none}
+.gallery-card:hover .gallery-play{background:var(--navy-600);transform:translate(-50%,-50%) scale(1.05)}
 .gallery-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 20px 20px}
 .gallery-title{font-size:1.1rem;font-weight:800;line-height:1.45;letter-spacing:-.02em;color:var(--navy-800)}
 .gallery-desc{font-size:.94rem;line-height:1.7;color:#4A5B72}
@@ -611,6 +623,8 @@ body.lightbox-open{overflow:hidden}
 @keyframes lightboxIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .lightbox-media{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:auto;background:#0E2038}
 .lightbox-media img{display:block;width:auto;height:auto;max-width:100%;max-height:min(68vh,720px);max-height:min(68dvh,720px);margin:0 auto;object-fit:contain}
+.lightbox-media video{display:block;width:auto;height:auto;max-width:100%;max-height:min(68vh,720px);max-height:min(68dvh,720px);margin:0 auto;background:#000;object-fit:contain}
+.lightbox-media img[hidden],.lightbox-media video[hidden]{display:none}
 .lightbox-close{
   position:absolute;top:12px;right:12px;z-index:3;
   display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;
@@ -718,6 +732,7 @@ body.lightbox-open{overflow:hidden}
   .lightbox{padding:10px}
   .lightbox-dialog{border-radius:20px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
   .lightbox-media img{max-height:56vh;max-height:56dvh}
+  .lightbox-media video{max-height:56vh;max-height:56dvh}
   .lightbox-close{width:40px;height:40px;top:10px;right:10px}
   .lightbox-nav{width:40px;height:40px}
   .lightbox-nav svg{width:18px;height:18px}
@@ -1568,7 +1583,7 @@ body.lightbox-open{overflow:hidden}
       <div class="section-head">
         <p class="eyebrow">활동 사진</p>
         <h2 id="gallery-title" class="section-title">함께한 순간을<br>사진으로 전합니다</h2>
-        <p class="section-lead">상담과 교육 현장의 활동 모습을 이곳에 차례로 모아 둡니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+        <p class="section-lead">상담과 교육 현장의 활동 모습을 이곳에 차례로 모아 둡니다. 사진이나 영상을 누르면 크게 볼 수 있습니다.</p>
       </div>
 
       <div class="gallery-toolbar" id="gallery-toolbar" hidden>
@@ -1932,6 +1947,7 @@ body.lightbox-open{overflow:hidden}
     </button>
     <div class="lightbox-media">
       <img id="lightbox-img" alt="">
+      <video id="lightbox-video" controls playsinline preload="metadata" hidden></video>
       <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="이전 사진">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
@@ -1959,6 +1975,10 @@ body.lightbox-open{overflow:hidden}
    1) 사진 파일을 assets/gallery/ 폴더에 넣습니다. (예: assets/gallery/2026-12-20-coaching.jpg)
    2) 아래 gallery 배열에 항목을 하나 추가합니다.
       category: 'tarot'(타로 교육) | 'coaching'(코치 양성) | 'workshop'(워크숍) | 'news'(센터 소식)
+   영상 추가 방법:
+   1) faststart 적용한 mp4를 assets/gallery/ 에, 첫 장면 포스터 jpg를 같은 폴더에 넣습니다.
+      (예: ffmpeg -i 원본.mp4 -c copy -movflags +faststart 영상.mp4)
+   2) 항목에 video: 'assets/gallery/영상.mp4', duration: '0:45' 를 넣고, src 는 포스터 이미지 경로로 씁니다.
    항목이 하나 이상 있으면 카드 그리드·분류 필터·라이트박스가 바로 나타납니다.
    'workshop'은 사진이 0장이어도 탭이 항상 보이고, 사진이 등록되면 그때부터 카드가 나타납니다. */
 (function(){
@@ -2018,7 +2038,8 @@ body.lightbox-open{overflow:hidden}
     { src: 'assets/gallery/41-workshop-muju-intermediate-org-education-classroom.jpg', category: 'workshop', title: '중간지원조직 교육 강의실 현장', desc: '강의실 앞에 과정 현수막을 걸고 강단에서 교육을 진행하는 모습입니다. 수강생들이 책상마다 앉아 노트북과 인쇄된 자료를 펴 두고 강의를 듣고 있습니다.', alt: '강의실 앞 현수막 아래 강단에서 교육이 진행되고 수강생들이 책상에 앉아 듣는 모습', w: 1200, h: 900 },
     { src: 'assets/gallery/42-workshop-muju-rural-support-center-sign.jpg', category: 'workshop', title: '무주군 농어촌종합지원센터 안내 표지판', desc: "'무주군 농어촌종합지원센터'와 '무주군 농어촌일자리플러스센터'를 나란히 표시한 입구 안내 표지판입니다. 뒤편에는 무주 관광 안내도가 서 있습니다.", alt: '무주군 농어촌종합지원센터와 무주군 농어촌일자리플러스센터가 적힌 입구 안내 표지판', w: 900, h: 1200 },
     { src: 'assets/gallery/43-workshop-cosmos-tarot-lecture.jpg', category: 'workshop', title: 'Cosmos Tarot 자료로 진행한 타로 강의', desc: '스크린에 Cosmos Tarot 강의 자료를 띄워 놓고 교탁에서 강의하는 현장입니다. 화면에는 카드의 일반적인 의미와 역방향, 직업·금전 해석 등이 정리되어 있습니다.', alt: '스크린에 Cosmos Tarot 강의 자료를 띄우고 교탁에서 타로 강의를 진행하는 모습', w: 1200, h: 1200 },
-    { src: 'assets/gallery/44-workshop-seminar-roundtable-lecture.jpg', category: 'workshop', title: '세미나실 원탁 테이블 특강', desc: '남색 테이블보를 두른 원탁 테이블을 배치한 세미나실에서 마이크를 잡고 특강을 진행하는 현장입니다. 무대 스크린에는 사진 자료를 띄웠고, 참가자들이 원탁에 앉아 강의를 듣고 있습니다.', alt: '원탁 테이블을 배치한 세미나실에서 마이크를 잡고 특강을 진행하는 모습', w: 1200, h: 1200 }
+    { src: 'assets/gallery/44-workshop-seminar-roundtable-lecture.jpg', category: 'workshop', title: '세미나실 원탁 테이블 특강', desc: '남색 테이블보를 두른 원탁 테이블을 배치한 세미나실에서 마이크를 잡고 특강을 진행하는 현장입니다. 무대 스크린에는 사진 자료를 띄웠고, 참가자들이 원탁에 앉아 강의를 듣고 있습니다.', alt: '원탁 테이블을 배치한 세미나실에서 마이크를 잡고 특강을 진행하는 모습', w: 1200, h: 1200 },
+    { src: 'assets/gallery/45-tarot-1st-grade-promo-poster.jpg', video: 'assets/gallery/45-tarot-1st-grade-promo.mp4', category: 'tarot', duration: '0:45', title: '타로심리상담사 1급 과정 소개 영상', desc: '40·50·60대 여성을 위한 타로심리상담사 1급 전국 온·오프라인 교육 과정 소개 영상입니다.', alt: '한국감정코칭심리상담센터 타로심리상담사 1급 과정 소개 영상 썸네일', w: 720, h: 1280 }
   ];
 
   var items = gallery.filter(function(item){
@@ -2084,7 +2105,8 @@ body.lightbox-open{overflow:hidden}
     visibleItems.forEach(function(item, idx){
       grid.appendChild(makeCard(item, idx));
     });
-    countEl.textContent = '총 ' + visibleItems.length + '장';
+    var videoCount = visibleItems.filter(function(it){ return !!it.video; }).length;
+    countEl.textContent = videoCount ? ('총 ' + visibleItems.length + '개 (영상 ' + videoCount + '편)') : ('총 ' + visibleItems.length + '장');
 
     var noPhotos = visibleItems.length === 0;
     grid.hidden = noPhotos;
@@ -2098,6 +2120,7 @@ body.lightbox-open{overflow:hidden}
   }
 
   function makeCard(item, idx){
+    var isVideo = !!item.video;
     var card = document.createElement('article');
     card.className = 'gallery-card';
 
@@ -2124,11 +2147,23 @@ body.lightbox-open{overflow:hidden}
     badge.textContent = CATEGORY_LABELS[item.category];
     thumb.appendChild(badge);
 
-    var zoom = document.createElement('span');
-    zoom.className = 'gallery-zoom';
-    zoom.setAttribute('aria-hidden', 'true');
-    zoom.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.5v5M8.5 11h5"/></svg>';
-    thumb.appendChild(zoom);
+    if (isVideo) {
+      /* 영상 항목은 썸네일(포스터) 위에 재생 배지를 얹고, 영상 파일은 클릭할 때만 받습니다. */
+      var play = document.createElement('span');
+      play.className = 'gallery-play';
+      play.setAttribute('aria-hidden', 'true');
+      play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
+      var dur = document.createElement('span');
+      dur.textContent = item.duration || '영상';
+      play.appendChild(dur);
+      thumb.appendChild(play);
+    } else {
+      var zoom = document.createElement('span');
+      zoom.className = 'gallery-zoom';
+      zoom.setAttribute('aria-hidden', 'true');
+      zoom.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.5v5M8.5 11h5"/></svg>';
+      thumb.appendChild(zoom);
+    }
     card.appendChild(thumb);
 
     var body = document.createElement('div');
@@ -2154,7 +2189,7 @@ body.lightbox-open{overflow:hidden}
     var hit = document.createElement('button');
     hit.type = 'button';
     hit.className = 'gallery-card-hit';
-    hit.setAttribute('aria-label', (item.title || '활동 사진') + ' 크게 보기');
+    hit.setAttribute('aria-label', (item.title || '활동 사진') + (isVideo ? ' 보기' : ' 크게 보기'));
     hit.addEventListener('click', function(){ openLightbox(idx); });
     card.appendChild(hit);
     return card;
@@ -2172,12 +2207,44 @@ body.lightbox-open{overflow:hidden}
   var lbClose = document.getElementById('lightbox-close');
   var lbPrev = document.getElementById('lightbox-prev');
   var lbNext = document.getElementById('lightbox-next');
+  var lbVideo = document.getElementById('lightbox-video');
+
+  /* 영상 재생을 즉시 멈추고(소리가 남지 않게) 받아 둔 영상도 내려 놓습니다. */
+  function stopLightboxVideo(){
+    if (!lbVideo) return;
+    try { lbVideo.pause(); } catch (e) {}
+    if (lbVideo.getAttribute('src')) {
+      lbVideo.removeAttribute('src');
+      try { lbVideo.load(); } catch (e) {}
+    }
+    lbVideo.hidden = true;
+  }
 
   function showLightboxItem(){
     var item = visibleItems[currentIndex];
     if (!item) return;
-    lbImg.src = item.src;
-    lbImg.alt = item.alt || item.title || '활동 사진';
+    var isVideo = !!item.video && !!lbVideo;
+    if (isVideo) {
+      /* 영상은 라이트박스를 열 때 영상 주소를 붙이고(preload=metadata), 이전/다음으로 넘기면 pause() 후 내립니다. */
+      if (lbVideo.getAttribute('src') !== item.video) {
+        try { lbVideo.pause(); } catch (e) {}
+        lbVideo.poster = item.src || '';
+        lbVideo.src = item.video;
+        lbVideo.setAttribute('aria-label', (item.title || '활동 영상') + ' 재생');
+        lbVideo.hidden = false;
+        lbVideo.load();
+      } else {
+        lbVideo.hidden = false;
+      }
+      lbImg.hidden = true;
+      lbImg.removeAttribute('src');
+      lbImg.alt = '';
+    } else {
+      stopLightboxVideo();
+      lbImg.hidden = false;
+      lbImg.src = item.src;
+      lbImg.alt = item.alt || item.title || '활동 사진';
+    }
     lbCat.textContent = CATEGORY_LABELS[item.category];
     lbTitle.textContent = item.title || '';
     lbDesc.textContent = item.desc || '';
@@ -2200,6 +2267,7 @@ body.lightbox-open{overflow:hidden}
   }
 
   function closeLightbox(){
+    stopLightboxVideo();
     lightbox.hidden = true;
     document.body.classList.remove('lightbox-open');
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
@@ -2221,7 +2289,7 @@ body.lightbox-open{overflow:hidden}
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'Tab') {
-      var focusables = [lbClose, lbPrev, lbNext].filter(function(el){ return !el.hidden; });
+      var focusables = [lbClose, lbVideo, lbPrev, lbNext].filter(function(el){ return el && !el.hidden; });
       if (!focusables.length) return;
       var first = focusables[0], last = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
